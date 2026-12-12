@@ -75,32 +75,79 @@ let sketch = null;
 
 // Camera
 
+
+const cameraToggle = document.getElementById("camera-toggle");
+const cameraFrame = document.querySelector(".camera-frame");
+
+let cameraStream = null;
+let cameraStarting = false;
+
 async function startCamera() {
+
+    if (cameraStarting || cameraStream) return;
+
     if (!navigator.mediaDevices?.getUserMedia) {
         cameraStatus.textContent = "Camera access is not supported.";
         return;
     }
 
+    cameraStarting = true;
+    cameraToggle.disabled = true;
+
+    cameraStatus.textContent = "Connecting camera...";
+
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: "user" },
             audio: false
         });
 
-        video.srcObject = stream;
+        video.srcObject = cameraStream;
         await video.play();
 
+        cameraFrame.classList.remove("camera-off");
+
         scanButton.disabled = false;
+        cameraToggle.textContent = "Turn camera off";
         cameraStatus.textContent = "Camera connected.";
 
     } catch (error) {
+
+        stopCamera();
+
         cameraStatus.textContent =
             "Camera unavailable. Check browser permissions.";
+
+    } finally {
+
+        cameraStarting = false;
+        cameraToggle.disabled = false;
+
     }
 }
 
+function stopCamera() {
 
-// Slider values
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
+    }
+
+    cameraStream = null;
+    video.pause();
+    video.srcObject = null;
+
+    cameraFrame.classList.add("camera-off");
+
+    scanButton.disabled = true;
+    cameraToggle.textContent = "Enable camera";
+    cameraStatus.textContent = "Camera inactive.";
+}
+
 
 function updateLabels() {
     amplitudeValue.textContent = amplitudeInput.value;
@@ -823,7 +870,21 @@ document.addEventListener("keydown", event => {
 
 // Start application
 
-startCamera();
+
+stopCamera();
+
+cameraToggle.addEventListener("click", () => {
+
+    if (cameraStream) {
+        stopCamera();
+    } else {
+        startCamera();
+    }
+
+});
+
+window.addEventListener("pagehide", stopCamera);
+
 
 // =========================================
 // EXHIBITION MODE
