@@ -697,3 +697,62 @@ body.exhibition-mode .metric-value {
     color: var(--accent);
     margin-bottom: 28px;
 }
+
+
+/* Participation guide */
+
+.participation-guide {
+    margin-bottom: 24px;
+}
+
+.participation-guide h2 {
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    margin: 0 0 12px;
+}
+
+.participation-guide p,
+.participation-guide li {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+.participation-guide ol {
+    padding-left: 18px;
+    margin: 16px 0;
+}
+
+.participation-guide li {
+    padding-left: 5px;
+    margin-bottom: 8px;
+}
+
+#camera-toggle {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+}
+
+.camera-frame.camera-off::after {
+    content: "CAMERA INACTIVE";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+}
+
+.camera-frame.camera-off video,
+.camera-frame.camera-off .camera-overlay {
+    visibility: hidden;
+}
+
+body.exhibition-mode .participation-guide {
+    display: none;
+}
+
