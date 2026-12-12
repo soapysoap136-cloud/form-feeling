@@ -8,7 +8,7 @@
     <title>FORM / FEELING — Interactive Study</title>
 
     <link rel="stylesheet"
-          href="style.css">
+          href="style.css?v=participation-2">
 
     <script src="p5.min.js"></script>
 </head>
@@ -86,60 +86,57 @@
 
         <!-- CAMERA INPUT -->
 
-        <section class="input-panel">
+        <section class="input-panel" aria-label="Gesture capture">
 
             <div class="section-heading">
                 <span>01 / INPUT</span>
-                <span class="small-label">LIVE CAPTURE</span>
+                <span class="small-label">GESTURE CAPTURE</span>
             </div>
 
-<div class="participation-guide">
+            <div class="participation-guide" aria-labelledby="participation-title">
+                <h2 id="participation-title">Leave a trace.</h2>
+                <p>Allow your hand to wander without a predetermined intention.</p>
+                <ol>
+                    <li><span>Doodle freely on light-colored paper.</span></li>
+                    <li><span>Enable the camera and center your marks.</span></li>
+                    <li><span>Capture and observe the transformation.</span></li>
+                </ol>
+            </div>
 
-    <h2>Leave a trace.</h2>
-
-    <p>
-        Allow your hand to wander. Make a spontaneous
-        doodle without intending to represent anything
-        in particular.
-    </p>
-
-    <ol>
-        <li>Make a series of marks on light-colored paper.</li>
-        <li>Enable the camera and position your drawing in the center.</li>
-        <li>Capture your gesture and observe its transformation.</li>
-    </ol>
-
-</div>
-
-            <div class="camera-frame">
+            <div class="camera-frame camera-off" data-camera-state="off">
                 <video id="camera" autoplay playsinline muted></video>
-                <div class="camera-overlay">CAMERA FEED</div>
+                <div class="camera-overlay" aria-hidden="true">CAMERA FEED</div>
+                <div class="camera-placeholder" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="6" width="13" height="12" rx="1"/>
+                        <path d="m16 10 5-3v10l-5-3M2 2l20 20"/>
+                    </svg>
+                    <span id="camera-placeholder-label">CAMERA INACTIVE</span>
+                </div>
             </div>
 
             <div class="camera-info">
-                <span id="camera-status">Initializing camera...</span>
-                <span class="live-indicator">● LIVE</span>
+                <span id="camera-status" role="status">Camera inactive.</span>
+                <span class="live-indicator" id="live-indicator" aria-hidden="true">○ OFFLINE</span>
             </div>
 
-            <button id="scan" disabled>
-                <button id="camera-toggle" class="secondary-button">
-    Enable camera
-</button>
-                Capture handwriting
-                <span>↗</span>
-            </button>
+            <div class="camera-actions">
+                <button id="camera-toggle" type="button" class="secondary-button" aria-pressed="false">
+                    Enable camera
+                </button>
+                <button id="scan" type="button" disabled>
+                    Capture gesture <span aria-hidden="true">↗</span>
+                </button>
+            </div>
 
-            <p class="keyboard-hint">
-                Or press SPACE to capture
+            <p class="keyboard-hint">Or press SPACE to capture</p>
+
+            <p id="save-status" class="status" role="status">Waiting for input.</p>
+
+            <p class="privacy-note">
+                Camera images are processed in your browser. No images are uploaded or stored.
             </p>
 
-            <p id="save-status" class="status" role="status">
-                Waiting for input.
-            </p>
-<p class="privacy-note">
-    Camera images are processed locally and are not
-    permanently stored or transmitted to external services.
-</p>
         </section>
 
 
@@ -318,7 +315,7 @@
 
 </main>
 
-<script src="app.js"></script>
+<script src="app.js?v=participation-2"></script>
 
 </body>
 </html>

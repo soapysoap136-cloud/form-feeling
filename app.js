@@ -73,81 +73,100 @@ let saving = false;
 let paused = false;
 let sketch = null;
 
-// Camera
-
+// Camera — permission is requested only after an explicit visitor action.
 
 const cameraToggle = document.getElementById("camera-toggle");
 const cameraFrame = document.querySelector(".camera-frame");
+const liveIndicator = document.getElementById("live-indicator");
+const cameraPlaceholder = document.getElementById("camera-placeholder-label");
 
 let cameraStream = null;
-let cameraStarting = false;
+let cameraState = "off";
+let cameraRequest = 0;
+
+function updateCameraState(state, message) {
+    cameraState = state;
+    const live = state === "live";
+    const starting = state === "starting";
+
+    cameraFrame.classList.toggle("camera-off", !live);
+    cameraFrame.dataset.cameraState = state;
+    cameraToggle.dataset.state = state;
+    cameraToggle.setAttribute("aria-pressed", String(live));
+    cameraToggle.textContent = live ? "Turn camera off" :
+        starting ? "Cancel camera request" : "Enable camera";
+    cameraStatus.textContent = message;
+    cameraPlaceholder.textContent = starting ? "CONNECTING CAMERA" : "CAMERA INACTIVE";
+    liveIndicator.textContent = live ? "● LIVE" : starting ? "◌ CONNECTING" : "○ OFFLINE";
+    liveIndicator.classList.toggle("is-live", live);
+    scanButton.disabled = !live || saving;
+}
+
+function stopCamera(message = "Camera inactive.") {
+    // Invalidate pending requests so a late grant cannot turn the camera back on.
+    ++cameraRequest;
+    const stream = cameraStream || video.srcObject;
+    cameraStream = null;
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+    }
+    video.pause();
+    video.srcObject = null;
+    updateCameraState("off", message);
+}
 
 async function startCamera() {
-
-    if (cameraStarting || cameraStream) return;
+    if (cameraState !== "off") return;
 
     if (!navigator.mediaDevices?.getUserMedia) {
-        cameraStatus.textContent = "Camera access is not supported.";
+        updateCameraState("off", "Camera access requires a supported HTTPS browser.");
         return;
     }
 
-    cameraStarting = true;
-    cameraToggle.disabled = true;
-
-    cameraStatus.textContent = "Connecting camera...";
+    const request = ++cameraRequest;
+    updateCameraState("starting", "Waiting for camera permission…");
 
     try {
-
-        cameraStream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: "user" },
             audio: false
         });
 
-        video.srcObject = cameraStream;
-        await video.play();
+        if (request !== cameraRequest) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
 
-        cameraFrame.classList.remove("camera-off");
+        cameraStream = stream;
+        video.srcObject = stream;
 
-        scanButton.disabled = false;
-        cameraToggle.textContent = "Turn camera off";
-        cameraStatus.textContent = "Camera connected.";
-
-    } catch (error) {
-
-        stopCamera();
-
-        cameraStatus.textContent =
-            "Camera unavailable. Check browser permissions.";
-
-    } finally {
-
-        cameraStarting = false;
-        cameraToggle.disabled = false;
-
-    }
-}
-
-function stopCamera() {
-
-    if (cameraStream) {
-
-        cameraStream.getTracks().forEach(track => {
-            track.stop();
+        stream.getVideoTracks().forEach(track => {
+            track.addEventListener("ended", () => {
+                if (cameraStream === stream) {
+                    stopCamera("Camera disconnected. Enable it to try again.");
+                }
+            });
         });
 
+        await video.play();
+
+        if (request !== cameraRequest) return;
+        updateCameraState("live", "Camera connected.");
+
+    } catch (error) {
+        if (request !== cameraRequest) return;
+
+        const message = error.name === "NotAllowedError" ?
+            "Camera permission denied. Check browser settings." :
+            error.name === "NotFoundError" ?
+            "No camera found. Connect a camera to try again." :
+            "Camera unavailable. Check browser permissions.";
+        stopCamera(message);
     }
-
-    cameraStream = null;
-    video.pause();
-    video.srcObject = null;
-
-    cameraFrame.classList.add("camera-off");
-
-    scanButton.disabled = true;
-    cameraToggle.textContent = "Enable camera";
-    cameraStatus.textContent = "Camera inactive.";
 }
 
+
+// Slider values
 
 function updateLabels() {
     amplitudeValue.textContent = amplitudeInput.value;
@@ -832,7 +851,7 @@ async function captureFrame() {
     } finally {
 
         saving = false;
-        scanButton.disabled = !video.srcObject;
+        scanButton.disabled = cameraState !== "live";
     }
 }
 
@@ -863,6 +882,7 @@ document.addEventListener("keydown", event => {
         return;
     }
 
+    if (scanButton.disabled) return;
     event.preventDefault();
     captureFrame();
 });
@@ -875,7 +895,7 @@ stopCamera();
 
 cameraToggle.addEventListener("click", () => {
 
-    if (cameraStream) {
+    if (cameraState !== "off") {
         stopCamera();
     } else {
         startCamera();
@@ -883,7 +903,7 @@ cameraToggle.addEventListener("click", () => {
 
 });
 
-window.addEventListener("pagehide", stopCamera);
+window.addEventListener("pagehide", () => stopCamera());
 
 
 // =========================================
