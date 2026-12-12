@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FORM / FEELING — Interactive Study</title>
+
+    <link rel="stylesheet"
+          href="style.css">
+
+    <script src="p5.min.js"></script>
+</head>
+
+<body>
+
+
+<header class="topbar">
+
+    <div class="brand">FORM / FEELING</div>
+
+    <div class="topbar-right">
+      <button id="exhibition-toggle" class="secondary-button">
+    Exhibition mode ↗
+</button>
+
+        <div class="topbar-meta">
+            INTERACTIVE STUDY — 001
+        </div>
+
+        <div class="theme-control">
+
+            <label for="theme-select">PALETTE</label>
+
+            <select id="theme-select">
+                <option value="graphite">Graphite</option>
+                <option value="cobalt">Cobalt</option>
+                <option value="after-hours">After Hours</option>
+                <option value="dusty-rose">Dusty Rose</option>
+                <option value="oxblood">Oxblood</option>
+                <option value="sage">Original Sage</option>
+            </select>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <section class="intro">
+        <div class="eyebrow">AN EXPERIMENT IN VISUAL EXPRESSION</div>
+        <h1>The shape of a feeling.</h1>
+        <p>
+            An exploration of handwriting, visual language,
+            and the fluid nature of human emotion.
+        </p>
+    </section>
+
+    <section class="workspace">
+
+        <!-- CAMERA INPUT -->
+
+        <section class="input-panel">
+
+            <div class="section-heading">
+                <span>01 / INPUT</span>
+                <span class="small-label">LIVE CAPTURE</span>
+            </div>
+
+            <div class="camera-frame">
+                <video id="camera" autoplay playsinline muted></video>
+                <div class="camera-overlay">CAMERA FEED</div>
+            </div>
+
+            <div class="camera-info">
+                <span id="camera-status">Initializing camera...</span>
+                <span class="live-indicator">● LIVE</span>
+            </div>
+
+            <button id="scan" disabled>
+                Capture handwriting
+                <span>↗</span>
+            </button>
+
+            <p class="keyboard-hint">
+                Or press SPACE to capture
+            </p>
+
+            <p id="save-status" class="status" role="status">
+                Waiting for input.
+            </p>
+<p class="privacy-note">
+    Camera images are processed locally and are not
+    permanently stored or transmitted to external services.
+</p>
+        </section>
+
+
+        <!-- GENERATIVE ARTWORK -->
+
+        <section class="output-panel">
+
+            <div class="section-heading">
+                <span>02 / GENERATIVE OUTPUT</span>
+                <span class="small-label">3D FREQUENCY FIELD</span>
+            </div>
+
+            <div class="artwork-frame">
+
+                <div id="sketch"></div>
+
+                <div class="artwork-label">
+                    <span>FREQUENCY LANDSCAPE</span>
+                    <span id="animation-status">ANIMATION ACTIVE</span>
+                </div>
+
+            </div>
+
+            <div class="interaction-hint">
+                DRAG TO ROTATE &nbsp;·&nbsp;
+                SCROLL TO ZOOM
+            </div>
+
+
+            <!-- CONTROLS -->
+
+            <div class="controls">
+
+                <div class="controls-heading">
+                    <span>LANDSCAPE PARAMETERS</span>
+                    <span class="small-label">MANUAL EXPLORATION</span>
+                </div>
+
+                <div class="control-row">
+                    <label for="amplitude">
+                        Amplitude
+                        <span id="amplitude-value">42</span>
+                    </label>
+
+                    <input
+                        type="range"
+                        id="amplitude"
+                        min="5"
+                        max="100"
+                        value="42"
+                    >
+                </div>
+
+                <div class="control-row">
+                    <label for="frequency">
+                        Frequency
+                        <span id="frequency-value">0.018</span>
+                    </label>
+
+                    <input
+                        type="range"
+                        id="frequency"
+                        min="0.005"
+                        max="0.04"
+                        step="0.001"
+                        value="0.018"
+                    >
+                </div>
+
+                <div class="control-row">
+                    <label for="turbulence">
+                        Turbulence
+                        <span id="turbulence-value">0.35</span>
+                    </label>
+
+                    <input
+                        type="range"
+                        id="turbulence"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="0.35"
+                    >
+                </div>
+
+                <div class="control-actions">
+                    <button id="pause" class="secondary-button">
+                        Pause animation
+                    </button>
+
+                    <button id="reset" class="secondary-button">
+                        Reset landscape
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </section>
+
+
+
+    <!-- INTERPRETATION -->
+
+    <section class="interpretation">
+
+        <div class="section-heading">
+            <span>03 / INTERPRETATION</span>
+            <span class="small-label" id="analysis-status">
+                AWAITING INPUT
+            </span>
+        </div>
+
+        <div class="interpretation-content" aria-live="polite">
+
+            <h2 id="emotion-title">
+                Awaiting first impression.
+            </h2>
+
+            <p id="poetic-caption">
+                Every mark leaves a trace.
+            </p>
+
+            <div class="analysis-grid">
+
+                <div class="analysis-item">
+                    <span class="metric-label">INK DENSITY</span>
+                    <div class="metric-value" id="density-score">—</div>
+                    <div class="metric-track">
+                        <div id="density-bar" class="metric-fill"></div>
+                    </div>
+                    <span class="metric-description">
+                        Translated into frequency
+                    </span>
+                </div>
+
+                <div class="analysis-item">
+                    <span class="metric-label">STROKE THICKNESS</span>
+                    <div class="metric-value" id="thickness-score">—</div>
+                    <div class="metric-track">
+                        <div id="thickness-bar" class="metric-fill"></div>
+                    </div>
+                    <span class="metric-description">
+                        Translated into amplitude
+                    </span>
+                </div>
+
+                <div class="analysis-item">
+                    <span class="metric-label">EDGE COMPLEXITY</span>
+                    <div class="metric-value" id="irregularity-score">—</div>
+                    <div class="metric-track">
+                        <div id="irregularity-bar" class="metric-fill"></div>
+                    </div>
+                    <span class="metric-description">
+                        Translated into turbulence
+                    </span>
+                </div>
+
+            </div>
+
+            <p class="analysis-note">
+                An artistic interpretation of visual characteristics,
+                not a psychological assessment.
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <span>FORM / FEELING</span>
+        <span>AN EXPERIMENT IN HUMAN EXPRESSION</span>
+        <span>2026</span>
+    </footer>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>
+
